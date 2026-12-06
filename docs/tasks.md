@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Wael | Dataset collection, preprocessing, training, evaluation, model export and ML interface | datasets/, notebooks/, training/, models/ |
 | Backend member | COCOMO I/II, FP/LOC conversion, effort/time/cost/team calculations, FastAPI and ML integration | backend/ |
-| Frontend member | Input form, results, charts, comparison and API integration | frontend/ |
+| Mohammed Bahassn  & Hamad Binafif | Input form, results, charts, comparison and API integration | frontend/ |
 | All members | Integration, case study, documentation and final demonstration | docs/ and shared components |
 
 ## Work order
