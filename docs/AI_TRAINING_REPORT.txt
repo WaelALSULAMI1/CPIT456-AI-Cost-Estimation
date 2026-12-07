@@ -1,0 +1,442 @@
+CPIT456 SOFTWARE COST ESTIMATION PROJECT
+AI ESTIMATION MODEL — TECHNICAL REPORT
+
+King Abdulaziz University, Faculty of Computing and Information Technology
+Course: CPIT456 (group project), December 2026
+Component: AI estimation model, version 2
+
+
+1. INTRODUCTION
+
+Estimating the effort, schedule and cost of a software project is one of the main
+problems studied in software engineering economics. The course presents two families
+of algorithmic models, COCOMO I and COCOMO II, together with the size measures they
+depend on: source lines of code (SLOC), function points (FP) and object points.
+
+Our group project builds a software estimation system that compares COCOMO I and
+COCOMO II on a case study and adds machine learning as an additional approach. This
+report describes the AI estimation model, which is the component that performs all
+estimation calculations. The backend and frontend of the system use this component
+rather than implementing the equations again.
+
+The model combines two kinds of estimation in one Python interface:
+- formula estimation, which evaluates the published COCOMO and course equations; and
+- learned estimation, which uses parameters learned from data. Six formula surrogate
+  models learned the course equations from synthetic examples, and two historical
+  models learned effort from real software projects (the NASA93 and China datasets).
+
+The implementation was developed with the help of AI coding assistants under the
+group's direction. All results in this report were produced by running the code,
+tests and evaluation scripts included in the repository.
+
+
+2. PROJECT OBJECTIVES
+
+The objectives of the model component were to:
+1. Implement the COCOMO I (Basic, Intermediate, Detailed) and COCOMO II (Application
+   Composition, Early Design, Post-Architecture) estimation methods.
+2. Support the SLOC, function point and object point size measures, including the
+   conversion of function points to lines of code.
+3. Support software reuse and adaptation as defined in COCOMO II.
+4. Train AI models that learn the estimation equations and verify that they reproduce
+   them within a 3% error tolerance on at least 97% of unseen test cases.
+5. Train historical models on real project data and evaluate them on projects that
+   were not used for training.
+6. Return size, effort, duration, average team size and labor cost wherever the
+   supplied inputs allow these values to be calculated.
+7. Apply every method to one case study, the University Library Management System.
+8. Provide a lightweight, tested interface that the backend can call directly.
+
+
+3. ESTIMATION METHODS
+
+We selected these methods because they are the methods taught in the course and they
+cover the main stages of a project: early sizing (function points and object points),
+early design (COCOMO II Early Design) and detailed design (COCOMO I Intermediate and
+Detailed, COCOMO II Post-Architecture).
+
+3.1 Size measures
+- SLOC: effort = LOC / productivity (LOC per person-month).
+- Function points: the unadjusted function count (UFC) is calculated from the numbers
+  of external inputs, outputs, inquiries, internal logical files and external
+  interface files. Each is rated simple, average or complex with the course weights
+  (3,4,6), (4,5,7), (3,4,6), (7,10,15) and (5,7,10). The value adjustment factor is
+  VAF = 0.65 + 0.01 x (sum of the 14 general system characteristics), and adjusted
+  FP = UFC x VAF. Effort is FP divided by productivity (FP per person-month), or FP
+  multiplied by hours per FP.
+- Backfiring: LOC = FP x (LOC per FP of the selected language). Two language tables are
+  included: the course FP sheet (for example Java 46) and the course estimation tool
+  (for example object-oriented languages 30).
+- Object points: screens, reports and 3GL components are weighted 1/2/3, 2/5/8 and 10.
+  New object points NOP = object points x (100 - reuse%) / 100, and effort = NOP / PROD,
+  with PROD = 4, 7, 13, 25 or 50 for very low to very high developer capability.
+
+3.2 COCOMO I
+- Basic: effort = a x KLOC^b with a = 2.4, 3.0, 3.6 and b = 1.05, 1.12, 1.20 for the
+  organic, semidetached and embedded modes.
+- Intermediate: effort = a x KLOC^b x EAF with a = 3.2, 3.0, 2.8. The effort adjustment
+  factor (EAF) is the product of the 15 cost-driver multipliers.
+- Detailed: following the course convention, the nominal Intermediate effort is divided
+  among project phases by percentage, and each phase is multiplied by its own EAF.
+- Duration: TDEV = 2.5 x effort^d with d = 0.38, 0.35, 0.32.
+Some course examples use the Intermediate coefficients (3.2, 3.0, 2.8) in Basic
+calculations. Our Basic method uses Boehm's Basic coefficients (2.4, 3.0, 3.6). For a
+4 KLOC organic project the two conventions give 10.29 and 13.72 person-months.
+
+3.3 COCOMO II.2000
+- Application Composition: the object point method of Section 3.1.
+- Early Design and Post-Architecture: effort = A x Size^E x (product of the effort
+  multipliers) + PM_auto, with A = 2.94, E = B + 0.01 x (sum of the five scale factors)
+  and B = 0.91. Early Design uses 7 effort multipliers and Post-Architecture uses 17.
+- Duration: TDEV = C x PM_NS^F x SCED% / 100, with C = 3.67, F = D + 0.2 x (E - B) and
+  D = 0.28. PM_NS is the effort without the SCED multiplier, and SCED% is 75, 85, 100,
+  130 or 160 for very low to very high schedule ratings.
+- Reuse: adapted code is converted to equivalent new code with the adaptation adjustment
+  factor AAF = 0.4 DM + 0.3 CM + 0.3 IM and the adaptation adjustment modifier AAM,
+  which also uses assessment and assimilation (AA), software understanding (SU) and
+  unfamiliarity (UNFM). SU and UNFM apply only when the design or code is modified.
+  Requirements volatility (REVL) increases the size by REVL percent.
+- Automatic translation: translated code is removed from the developed size and
+  estimated separately as PM_auto = adapted SLOC x (AT / 100) / ATPROD, with
+  ATPROD = 2,400 SLOC per person-month. As the manual specifies, translation is a
+  separate activity, so PM_auto is not included in the schedule calculation.
+All constants and rating tables were checked against the COCOMO II Model Definition
+Manual. The model reproduces the manual's worked example: 100 KSLOC with E = 1.15
+gives 586.6 person-months, 29.7 months and an average of 19.75 people. For the PREX
+"low" rating the manual gives 1.22 in one table and 1.12 in the calibrated table; we
+use the calibrated value 1.12.
+
+3.4 Derived outputs
+Every method returns the same set of results:
+- effort in person-months and person-hours (default 152 hours per person-month, the
+  COCOMO definition; another value can be supplied);
+- duration in months, from the method's schedule equation or, for SLOC, FP and object
+  points, from a supplied number of developers or a supplied schedule;
+- average team size = effort / duration;
+- labor cost = effort x cost per person-month, and the cost per LOC and per FP when the
+  size is known.
+A result is left empty (None) when the inputs do not determine it. For example, no cost
+is returned without a rate, and no duration is returned for an FP estimate without a
+team size or schedule.
+
+
+4. DATASET SOURCES AND PREPARATION
+
+4.1 Sources
+We used two public datasets that are published on Zenodo under the Creative Commons
+Attribution 4.0 licence (CC BY 4.0):
+- NASA93: 93 NASA projects rated with the COCOMO I cost drivers, with size in KLOC and
+  effort in person-months. Collected by Jairus Hihn (NASA) and deposited by Tim Menzies.
+- China: 499 projects with adjusted function points and effort in person-hours,
+  contributed by Fang Hon Yun.
+Both datasets are included in the repository with the required attribution and a
+description of our changes (datasets/ATTRIBUTION_AND_CHANGES.txt).
+
+We considered the COCOMO81 dataset but did not use it. Its archived versions disagree
+on some fields, the licence of the available CSV could not be confirmed, and COCOMO I
+was originally calibrated on it, so evaluating COCOMO-based models on it would be
+circular.
+
+4.2 Preparation
+- The source files were converted to CSV without changing any project values. Each
+  record received an identifier and its source row, and all units were recorded.
+- NASA effort was converted from person-months to person-hours at 152 hours per
+  person-month, the conversion used by the dataset itself.
+- Before any model was built, a holdout set was reserved: about 20% of the project
+  groups, chosen with a fixed random seed. The holdout files are protected with SHA-256
+  checksums. For NASA93 the groups are project families, so related projects never
+  appear in both training and holdout data; 2 of the 8 families (41 of 93 projects) were
+  reserved. For China, 100 of the 499 projects were reserved.
+- China records carry a "Resource" code that describes which effort was reported. We
+  used only code 1 (development-team effort), which gives 276 development and 70
+  holdout projects with a consistent meaning of effort.
+
+Final datasets used by the model:
+ dataset   development data                        holdout data
+ NASA93    52 projects, 6 families, 0.9-227 KLOC   41 projects, 2 other families, 11-980 KLOC
+ China     276 projects, 17-5,684 FP               70 projects, 9-17,518 FP
+All 52 NASA development projects are semidetached or embedded. The development data
+contains no organic projects, so the NASA model does not support the organic mode.
+
+4.3 Synthetic data for the formula surrogates
+To train the formula surrogates we generated examples with the course equations
+themselves. For each of the six methods (Basic, Intermediate, Early Design,
+Post-Architecture, function points and object points), a random generator drew
+project inputs: sizes from 0.5 to 1,000 KLOC on a logarithmic scale, all three modes,
+random ratings for every scale factor and cost driver, random function point counts
+and GSC ratings, and random object counts, reuse levels and productivity ratings. The
+formula engine then calculated the correct effort and duration for each case.
+
+Each case was identified by its exact model inputs, and repeated cases were discarded,
+so every training case is unique. The training sets contain 4,000 cases per method,
+24,000 in total. The test sets were generated separately with a different random seed,
+1,000 cases per method (6,000 in total), and any case that also appeared in the
+training set was rejected. Synthetic data is used only for the formula surrogates; the
+historical models are trained on real projects only.
+
+
+5. MODEL TRAINING
+
+5.1 Formula surrogates
+The COCOMO equations are products of factors, so they become linear after taking
+logarithms. For example, log(effort) = log(a) + b x log(KLOC) + log(EM1) + log(EM2) + ...
+Each surrogate is therefore a log-linear regression model. Its inputs are the logarithm
+of size and one indicator (0 or 1) for each non-nominal rating, such as "RELY = very
+high". The model is never given the multiplier values themselves; it has to learn them.
+
+The coefficients were fitted by ordinary least squares (numpy.linalg.lstsq) on the
+logarithm of the formula effort. Separate schedule models learn the duration
+equations: for COCOMO I, log(TDEV) from the mode and log(effort); for COCOMO II,
+log(TDEV) from log(PM_NS), the scale-factor ratings and the SCED rating.
+
+ model                  effort coefficients   schedule coefficients
+ Basic                          6                     6
+ Intermediate                  60                     6
+ Early Design                  63                    31
+ Post-Architecture             93                    31
+ Function points                3                     -
+ Object points                  3                     -
+ Total                                  302
+
+The learned coefficients recover the published constants. For example, the
+Intermediate surrogate learned a = 3.200 and b = 1.050 for the organic mode and
+multipliers of 1.400 for RELY very high and 1.650 for CPLX extra high. The
+Post-Architecture surrogate learned A = 2.940, a nominal exponent E = 1.0997, C = 3.670,
+F = 0.31794 and a schedule factor of 0.750 for SCED very low (75%).
+
+5.2 Historical models
+The historical models learn effort from real projects. We compared several candidate
+models of increasing flexibility:
+- NASA93: Intermediate COCOMO plus a learned additive offset; Intermediate COCOMO times
+  a learned calibration ratio; ridge-regression and gradient-boosting corrections of
+  Intermediate COCOMO; and a ridge log-linear model of size, mode and EAF.
+- China: a least-squares power law (effort hours = a x FP^b), a robust Huber power law
+  and gradient-boosted trees.
+The candidates were chosen by nested cross-validation (Section 6.2). For NASA93 the
+additive calibration was selected in all three outer folds and again on all 52
+projects: the final model is Intermediate COCOMO plus 9.60 person-months. For China the
+final model is the least-squares power law: effort hours = exp(3.3512) x FP^0.74879.
+On this small amount of data the more flexible models did not generalize better, so
+the simpler models were selected.
+
+5.3 Exported weights and inference
+The training script writes all learned parameters to one JSON file,
+models/course_estimation.json. Inference reads this file with NumPy and needs no
+machine learning library. A surrogate prediction is exp(sum of coefficient x input).
+The NASA prediction adds the learned offset to the Intermediate COCOMO effort, and the
+China prediction evaluates the power law. If a future training run selects a tree
+model, its exported trees are evaluated in NumPy in the same way.
+
+Training is repeatable: the script uses fixed random seeds, writes the new weights to a
+separate candidate file and replaces the active weights only after all tests and
+checks have passed. The active weights have the SHA-256 checksum
+63c5f3a7e8494da1cbd7c30ec797985f23efe4a87038dcd7b1eef8a37f188b3b.
+
+
+6. EVALUATION METHODOLOGY
+
+6.1 Synthetic evaluation (formula surrogates)
+Each surrogate was evaluated on its 1,000 unseen synthetic test cases by comparing the
+learned effort and duration with the exact formula result. The target was at least 97%
+of the test cases within 3% of the formula. This evaluation measures how accurately
+the surrogates reproduce the estimation equations. It does not measure how accurately
+the equations predict real projects.
+
+6.2 Historical evaluation (real projects)
+We used nested cross-validation, so that the data used to choose a model is never the
+data used to score it:
+- NASA93: three outer folds that keep project families together. Inside each outer
+  training part, the candidate was chosen by leave-one-family-out validation.
+- China: three-fold cross-validation repeated three times, with five-fold validation
+  inside each outer training part for model selection.
+After the models were fixed, they were scored once on the holdout projects. The
+holdout data had been examined during an earlier stage of the project, so this score is
+a final check on separate projects rather than a completely fresh test.
+
+Metrics (effort in person-hours):
+- MAE, mean absolute error; RMSE, root mean squared error; MedAE, median absolute error;
+- R2, the proportion of variance explained (negative when worse than the mean);
+- MdMRE, median magnitude of relative error; PRED(25), the percentage of projects
+  estimated within 25% of the actual effort.
+
+6.3 Software tests
+The repository includes 14 groups of regression tests
+(training/test_course_estimation.py). They check:
+- the worked examples from the COCOMO II manual and the course handouts;
+- every method with both engines;
+- reuse and automatic translation;
+- input validation and boundary cases;
+- strict JSON output;
+- all 15 rows of the case study.
+Before activating new weights, the training script runs these tests in the same
+process, in a separate Python process, and on a relocated copy of the runtime, where
+it also checks that no library other than NumPy is imported.
+
+
+7. RESULTS AND DISCUSSION
+
+7.1 Formula reproduction (synthetic test data)
+ model               cases   effort within 3%   duration within 3%   largest effort error
+ Basic               1,000        100%                100%              9.4e-13 %
+ Intermediate        1,000        100%                100%              2.4e-12 %
+ Early Design        1,000        100%                100%              2.0e-12 %
+ Post-Architecture   1,000        100%                100%              1.6e-12 %
+ Function points     1,000        100%                 -                4.0e-13 %
+ Object points       1,000        100%                 -                1.8e-12 %
+All 6,000 test predictions are within 3% of the formula, and the largest error is
+below 0.000000000003%. The surrogates learned the rating tables and coefficients
+exactly. This is expected, because the log-linear model has the same structure as the
+equations. The result confirms that the training and inference pipeline is correct.
+It is not a measure of real-world accuracy, which Section 7.2 reports.
+
+7.2 Historical models (real projects, effort in person-hours)
+NASA93, nested cross-validation on 52 projects (mean of the three outer folds):
+ model                        MAE      RMSE    R2     MedAE   MdMRE   PRED(25)
+ NASA model (ai_nasa)        9,870    17,325   0.62   3,052   21.1%    62.0%
+ Intermediate COCOMO        10,218    17,682   0.61   4,032   26.0%    58.8%
+
+China, nested cross-validation on 276 projects (mean of the nine outer folds):
+ model                        MAE      RMSE    R2     MedAE   MdMRE   PRED(25)
+ China model (ai_china)      1,958     3,635   0.41     899   58.9%    19.7%
+
+Holdout projects:
+ model                                   projects      MAE      R2     PRED(25)
+ NASA model (semidetached/embedded)         38       146,735   -3.66    34.2%
+ Intermediate COCOMO, same projects         38       146,812   -3.66    31.6%
+ China model                                70         2,343    0.61    17.1%
+
+The NASA model improves slightly on standard Intermediate COCOMO: its mean absolute
+error is 3.4% lower and PRED(25) is 3.2 points higher in cross-validation. The holdout
+errors are much larger because the holdout projects come from two different project
+families and 10 of the 38 are larger than the largest training project (227 KLOC).
+The NASA model and Intermediate COCOMO show the same difficulty. The 3 organic holdout
+projects were excluded because the NASA model does not support that mode.
+
+The China model reaches R2 = 0.61 on the holdout projects, but its relative errors are
+large (PRED(25) of 17-20%). Function points alone explain only part of the variation in
+effort between these projects. The full results, including standard deviations and
+per-fold values, are in docs/course_v2_evaluation.json and
+docs/course_v2_nested_folds.csv.
+
+
+8. UNIVERSITY LIBRARY CASE STUDY
+
+8.1 Inputs
+The case study applies every method to a University Library Management System. The
+inputs are planning assumptions from our team report and the course estimation tool;
+no actual effort exists for this project.
+- Function points: 12 inputs, 7 outputs, 10 inquiries, 5 internal files and 2 external
+  interfaces, all of average complexity, give UFC = 187. The GSC ratings sum to 37, so
+  VAF = 1.02 and the adjusted size is 190.74 FP.
+- Size in code: 190.74 FP x 30 LOC per FP (object-oriented language) = 5,722 LOC =
+  5.7222 KLOC.
+- Common assumptions: organic mode, all ratings nominal, USD 800 per person-month and
+  152 hours per person-month.
+- Method-specific assumptions: SLOC productivity of 620 LOC per person-month with 6
+  developers; FP productivity of 6.5 FP per person-month; 10 hours per FP at 160 hours
+  per person-month with 2 developers; Detailed COCOMO phase shares of 15/20/40/20/5%.
+- Object points: we mapped the 22 inputs and inquiries to medium screens and the 7
+  outputs to medium reports, giving 79 object points with nominal productivity (13).
+
+8.2 Results
+ method                              PM    hours  months  team   cost (USD)  USD/LOC  USD/FP
+ SLOC productivity                  9.23   1,403    1.54   6.00    7,383.48    1.29      -
+ FP productivity                   29.34   4,460      -      -    23,475.69    4.10   123.08
+ FP hours per FP (160 h/PM)        11.92   1,907    5.96   2.00    9,537.00    1.67    50.00
+ COCOMO II Application Comp.        6.08     924      -      -     4,861.54      -        -
+ COCOMO I Basic                    14.98   2,278    6.99   2.14   11,987.88    2.09    62.85
+ COCOMO I Intermediate             19.98   3,037    7.80   2.56   15,983.84    2.79    83.80
+ COCOMO I Detailed                 19.98   3,037    7.80   2.56   15,983.84    2.79    83.80
+ COCOMO II Early Design            20.02   3,043    9.52   2.10   16,015.09    2.80    83.96
+ COCOMO II Post-Architecture       20.02   3,043    9.52   2.10   16,015.09    2.80    83.96
+ China historical model             9.57   1,455      -      -     7,659.80      -     40.16
+The AI engine (formula surrogates) returns the same values as the formula engine for
+the five COCOMO and Application Composition rows, so the case study contains 15
+estimates in total (docs/library_case_study.json). The NASA model was not applied
+because the project is organic. The COCOMO I Basic, Intermediate and COCOMO II
+Post-Architecture results agree exactly with our team report.
+
+8.3 Comparison of COCOMO I and COCOMO II
+With nominal ratings, Intermediate COCOMO I (19.98 PM) and COCOMO II Post-Architecture
+(20.02 PM) give almost the same effort. COCOMO II predicts a longer schedule (9.52
+against 7.80 months, 22% longer) and therefore a smaller average team (2.10 against
+2.56 people). Basic COCOMO gives less effort (14.98 PM) because its organic coefficient
+is 2.4 instead of 3.2. Application Composition gives the lowest COCOMO estimate (6.08
+PM) because it measures screens and reports and assumes a productive prototyping
+environment. The FP results depend mainly on the assumed productivity. The China model,
+which learned from real development-team effort, predicts 9.57 PM, about half of the
+COCOMO effort. Because of the error levels reported in Section 7.2, this difference
+shows how much the estimate depends on the chosen method; it does not show which
+estimate is correct.
+
+
+9. MODEL INTEGRATION
+
+The model is one Python module, models/course_estimation.py, with its weights in
+models/course_estimation.json. It needs only Python 3.10 or later and NumPy. All
+methods are called through one function:
+
+    estimate(method, size, engine=None, **inputs)
+
+The function validates the inputs, runs the formula or the learned model, and returns a
+JSON-compatible dictionary with size, effort, hours, duration, team size, cost,
+warnings and calculation details. Invalid or contradictory inputs raise a ValueError
+with a clear message. The backend should call this function instead of implementing
+the equations again, so that all calculations have one source of truth. Usage examples
+are in docs/AI_MODEL_README.txt, and the full parameter reference and the proposed REST
+API are in docs/api-contract.md.
+
+
+10. LIMITATIONS
+
+- The synthetic evaluation measures how well the surrogates reproduce the equations;
+  the historical evaluation measures accuracy on the available NASA93 and China
+  projects. Neither guarantees the accuracy of an estimate for a new project.
+- The historical datasets are small (52 NASA and 276 China development projects) and
+  old. The NASA model supports only semidetached and embedded projects, and estimates
+  for sizes outside the training range return a warning.
+- No public dataset with COCOMO II ratings was available, so COCOMO II could not be
+  compared with actual project outcomes.
+- Some inputs depend on conventions: the course Detailed COCOMO method, the hours per
+  person-month (152 or 160) and the object point mapping in the case study.
+Estimates are intended to support planning, not to guarantee actual project outcomes.
+AI-generated estimates may contain errors. Verify your inputs and review the results
+before using them for project planning.
+
+
+11. CONCLUSION
+
+We implemented all COCOMO I and COCOMO II methods covered in the course, together with
+SLOC, function point and object point sizing, reuse and automatic translation. Six
+formula surrogates with 302 learned coefficients reproduce the equations for 100% of
+6,000 unseen test cases within 3%. Two historical models, trained and evaluated on real
+NASA93 and China projects with nested cross-validation, add data-based estimates. The
+NASA model is slightly more accurate than standard Intermediate COCOMO.
+
+The University Library case study shows that COCOMO I and COCOMO II give similar effort
+for this project but different schedules. The model is a small NumPy-only module with a
+single interface and 14 groups of regression tests, ready to be connected to the
+backend and frontend of our system.
+
+
+12. REFERENCES
+
+[1] B. W. Boehm, Software Engineering Economics. Prentice-Hall, 1981.
+[2] Center for Software Engineering, University of Southern California, COCOMO II Model
+    Definition Manual, Version 2.1, 1995-2000.
+[3] A. J. Albrecht and J. E. Gaffney, "Software Function, Source Lines of Code, and
+    Development Effort Prediction: A Software Science Validation," IEEE Transactions on
+    Software Engineering, vol. 9, no. 6, pp. 639-648, 1983.
+[4] NASA93 dataset. J. Hihn (NASA), deposited by T. Menzies. Zenodo, CC BY 4.0.
+    https://doi.org/10.5281/zenodo.268419. Associated publication: "Validation Methods
+    for Calibrating Software Effort Models," ICSE 2005.
+[5] Fang Hon Yun, China: Effort Estimation Dataset, 2010. Zenodo, CC BY 4.0.
+    https://doi.org/10.5281/zenodo.268446
+[6] F. Pedregosa et al., "Scikit-learn: Machine Learning in Python," Journal of Machine
+    Learning Research, vol. 12, pp. 2825-2830, 2011.
+[7] C. R. Harris et al., "Array programming with NumPy," Nature, vol. 585, pp. 357-362,
+    2020.
+[8] CPIT456 course materials, King Abdulaziz University: "COCOMO Model - Software
+    Engineering", "COCOMO II Application Composition Estimation Model", "FP
+    Calculation", lecture 1 notes and solutions, Chapter 26 slides, and the course
+    software economics laboratory calculators.

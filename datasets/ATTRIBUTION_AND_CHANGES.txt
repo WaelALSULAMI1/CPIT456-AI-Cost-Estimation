@@ -1,0 +1,32 @@
+DATA ATTRIBUTION AND CHANGE NOTICE
+
+The datasets in this folder are derived from archived datasets published on Zenodo under
+the Creative Commons Attribution 4.0 International licence (CC BY 4.0), according to the
+record metadata accessed on 6 December 2026.
+Licence: https://creativecommons.org/licenses/by/4.0/
+
+NASA93: Tim Menzies (deposit); Jairus Hihn / NASA (collection).
+Associated publication: "Validation Methods for Calibrating Software Effort Models," ICSE 2005.
+https://doi.org/10.5281/zenodo.268419
+
+China: Fang Hon Yun, China: Effort Estimation Dataset, 2010.
+https://doi.org/10.5281/zenodo.268446
+
+FILES
+ nasa93_development.csv   52 NASA93 projects used for training and cross-validation
+ nasa93_holdout.csv       41 NASA93 projects (2 project families) reserved for final testing
+ china_development.csv    399 China projects used for training and cross-validation
+ china_holdout.csv        100 China projects reserved for final testing
+
+CHANGES MADE TO THE ORIGINAL DATA
+- The source ARFF files were parsed into CSV files. Category labels were trimmed and
+  converted to lower case. No project values were changed.
+- Each record received an identifier (record_id) and its source row number.
+- The projects were divided into development and holdout files with a fixed random seed.
+  NASA93 projects from the same project family are always in the same file.
+- Our training code converts NASA93 effort from person-months to person-hours at 152 hours
+  per person-month and uses only China records with Resource code 1 (development-team
+  effort). The files themselves keep the original units.
+
+This notice credits the dataset creators and contributors. It does not imply that they
+endorse this project or its results.
