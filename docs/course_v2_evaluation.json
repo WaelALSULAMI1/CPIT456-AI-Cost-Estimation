@@ -1,0 +1,583 @@
+{
+  "candidate_sha256": "63c5f3a7e8494da1cbd7c30ec797985f23efe4a87038dcd7b1eef8a37f188b3b",
+  "promoted": true,
+  "checks": {
+    "tests_in_process": [],
+    "case_study_rows": 15,
+    "tests_fresh_process": {
+      "returncode": 0,
+      "output": "all tests passed using C:\\Users\\Admin\\Documents\\Codex\\2026-12-06\\we-are-preparing-a-dataset-for\\outputs\\model_training\\models\\course_estimation_candidate.json"
+    },
+    "relocated_runtime": {
+      "returncode": 0,
+      "output": "15 rows"
+    },
+    "surrogate_97_within_3": true
+  },
+  "surrogates": {
+    "basic": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 1.9216850333236836e-13,
+        "max_relative_error_percent": 9.43689570931383e-13,
+        "mae": 1.4174270646094556e-12
+      },
+      "duration_months": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 1.824318474064057e-13,
+        "max_relative_error_percent": 6.106226635438361e-13,
+        "mae": 2.6354474158551965e-14
+      }
+    },
+    "intermediate": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 5.423550497596353e-13,
+        "max_relative_error_percent": 2.353672812205332e-12,
+        "mae": 1.65618523340072e-11
+      },
+      "duration_months": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 2.096989248911996e-13,
+        "max_relative_error_percent": 8.881784197001252e-13,
+        "mae": 5.991207530087195e-14
+      }
+    },
+    "cocomo2_early": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 4.543698750580916e-13,
+        "max_relative_error_percent": 1.9539925233402755e-12,
+        "mae": 8.745910995422435e-12
+      },
+      "duration_months": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 1.6630030685860218e-13,
+        "max_relative_error_percent": 8.104628079763643e-13,
+        "mae": 4.5846881846500764e-14
+      }
+    },
+    "cocomo2_post": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 3.373079593416151e-13,
+        "max_relative_error_percent": 1.5543122344752192e-12,
+        "mae": 6.978093991527601e-12
+      },
+      "duration_months": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 2.2193358262256877e-13,
+        "max_relative_error_percent": 9.103828801926284e-13,
+        "mae": 8.031841858269217e-14
+      }
+    },
+    "fp": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 9.008349621808521e-14,
+        "max_relative_error_percent": 3.9968028886505635e-13,
+        "mae": 1.0415868167967801e-13
+      }
+    },
+    "object": {
+      "unique_test_inputs": 1000,
+      "overlap_with_training": 0,
+      "effort_pm": {
+        "cases": 1000,
+        "within_percent": {
+          "1": 100.0,
+          "3": 100.0,
+          "5": 100.0,
+          "10": 100.0
+        },
+        "mean_relative_error_percent": 7.919886968466016e-13,
+        "max_relative_error_percent": 1.7985612998927536e-12,
+        "mae": 5.732207070119344e-14
+      }
+    }
+  },
+  "nasa": {
+    "selected": "additive {}",
+    "nested": {
+      "outer": "GroupKFold(3) by project family (study_data.splits)",
+      "inner": "LeaveOneGroupOut over training families",
+      "fold_mean": {
+        "MAE": 9869.602023249705,
+        "RMSE": 17325.40365045924,
+        "R2": 0.6233076447768587,
+        "MedAE": 3052.29141040409,
+        "MAPE": 42.48859092441999,
+        "MdMRE": 21.09115558113953,
+        "PRED25": 61.98067632850242
+      },
+      "fold_sd": {
+        "MAE": 5999.0076942978885,
+        "RMSE": 9738.315392606435,
+        "R2": 0.4752500737650414,
+        "MedAE": 2774.051693437595,
+        "MAPE": 3.979204213166571,
+        "MdMRE": 10.408953856250267,
+        "PRED25": 17.94196655027261
+      },
+      "pooled": {
+        "MAE": 8793.414792774503,
+        "RMSE": 17573.70304404529,
+        "R2": 0.8552747792195277,
+        "MAPE": 42.653177043059756,
+        "MedAE": 2153.426530923466,
+        "MAE_PM152": 57.85141311035858,
+        "RMSE_PM152": 115.6164673950348,
+        "MedAE_PM152": 14.167279808707013,
+        "MdMRE": 17.513340001943227,
+        "PRED25": 65.38461538461539
+      },
+      "selections": {
+        "additive {}": 3
+      },
+      "baseline_fold_mean": {
+        "MAE": 10218.395594857115,
+        "RMSE": 17681.901365583784,
+        "R2": 0.613569023923594,
+        "MedAE": 4032.3719136931504,
+        "MAPE": 39.88100887955891,
+        "MdMRE": 26.04653170887528,
+        "PRED25": 58.76466528640441
+      },
+      "baseline_pooled": {
+        "MAE": 9184.058432968424,
+        "RMSE": 17863.768253633116,
+        "R2": 0.8504577861569436,
+        "MAPE": 40.26106311129428,
+        "MedAE": 2567.1758739624206,
+        "MAE_PM152": 60.42143705900279,
+        "RMSE_PM152": 117.52479114232312,
+        "MedAE_PM152": 16.889314960279084,
+        "MdMRE": 20.707584519035205,
+        "PRED25": 61.53846153846154
+      }
+    },
+    "final_selection_table": [
+      {
+        "kind": "additive",
+        "params": {},
+        "inner_mae_hours": 8811.67556555546
+      },
+      {
+        "kind": "ratio",
+        "params": {},
+        "inner_mae_hours": 10309.030432267078
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 0.3
+        },
+        "inner_mae_hours": 15696.886444414433
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "inner_mae_hours": 12407.777624151819
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 30.0
+        },
+        "inner_mae_hours": 9916.555538998022
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 0.3
+        },
+        "inner_mae_hours": 15611.226877738514
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 3.0
+        },
+        "inner_mae_hours": 13795.554192273074
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 30.0
+        },
+        "inner_mae_hours": 17965.506371598407
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 50,
+          "max_depth": 1
+        },
+        "inner_mae_hours": 13066.653380470785
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 50,
+          "max_depth": 2
+        },
+        "inner_mae_hours": 13316.467507763691
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 1
+        },
+        "inner_mae_hours": 13644.047874036622
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 2
+        },
+        "inner_mae_hours": 15588.378777222502
+      }
+    ],
+    "fixed_configurations": [
+      {
+        "kind": "additive",
+        "params": {},
+        "outer_fold_mean_mae_hours": 9869.602023249705
+      },
+      {
+        "kind": "ratio",
+        "params": {},
+        "outer_fold_mean_mae_hours": 11089.283312931148
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 0.3
+        },
+        "outer_fold_mean_mae_hours": 20522.920517979815
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 3.0
+        },
+        "outer_fold_mean_mae_hours": 12346.491643867908
+      },
+      {
+        "kind": "residual_ridge",
+        "params": {
+          "alpha": 30.0
+        },
+        "outer_fold_mean_mae_hours": 10171.815702624719
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 0.3
+        },
+        "outer_fold_mean_mae_hours": 20669.97495215526
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 3.0
+        },
+        "outer_fold_mean_mae_hours": 15073.426916855853
+      },
+      {
+        "kind": "learned_cocomo",
+        "params": {
+          "alpha": 30.0
+        },
+        "outer_fold_mean_mae_hours": 21149.40678105887
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 50,
+          "max_depth": 1
+        },
+        "outer_fold_mean_mae_hours": 10987.156946547422
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 50,
+          "max_depth": 2
+        },
+        "outer_fold_mean_mae_hours": 12209.475885620132
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 1
+        },
+        "outer_fold_mean_mae_hours": 13214.805679769132
+      },
+      {
+        "kind": "residual_gbm",
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 2
+        },
+        "outer_fold_mean_mae_hours": 14078.243236857023
+      }
+    ]
+  },
+  "china": {
+    "selected": "power_law {}",
+    "nested": {
+      "outer": "RepeatedKFold(3 folds x 3 repeats) (study_data.splits)",
+      "inner": "KFold(5) inside each outer training part",
+      "fold_mean": {
+        "MAE": 1958.3483860010663,
+        "RMSE": 3634.63716881548,
+        "R2": 0.41065872069198184,
+        "MedAE": 899.2525488337133,
+        "MAPE": 120.77963543574849,
+        "MdMRE": 58.86715821001496,
+        "PRED25": 19.68599033816425
+      },
+      "fold_sd": {
+        "MAE": 380.6865792596641,
+        "RMSE": 779.4636599727274,
+        "R2": 0.09995378371596446,
+        "MedAE": 100.3925134371584,
+        "MAPE": 19.03708435516764,
+        "MdMRE": 5.089260453208911,
+        "PRED25": 6.207189021381093
+      },
+      "pooled": {
+        "MAE": 1958.3483860010663,
+        "RMSE": 3708.18606326537,
+        "R2": 0.40987373957769846,
+        "MAPE": 120.77963543574847,
+        "MedAE": 888.2126700698216,
+        "MAE_PM152": 12.883870960533331,
+        "RMSE_PM152": 24.39596094253533,
+        "MedAE_PM152": 5.8435044083540895,
+        "MdMRE": 59.5333947332269,
+        "PRED25": 19.685990338164252
+      },
+      "selections": {
+        "huber_power_law {}": 8,
+        "power_law {}": 1
+      }
+    },
+    "final_selection_table": [
+      {
+        "kind": "power_law",
+        "params": {},
+        "inner_mae_hours": 1955.866964531973
+      },
+      {
+        "kind": "huber_power_law",
+        "params": {},
+        "inner_mae_hours": 1970.342086768597
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 1
+        },
+        "inner_mae_hours": 2060.8589296884156
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 2
+        },
+        "inner_mae_hours": 2107.635571400498
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 1
+        },
+        "inner_mae_hours": 2085.487902685236
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 2
+        },
+        "inner_mae_hours": 2172.844724423915
+      }
+    ],
+    "fixed_configurations": [
+      {
+        "kind": "power_law",
+        "params": {},
+        "outer_fold_mean_mae_hours": 1953.0117192250998
+      },
+      {
+        "kind": "huber_power_law",
+        "params": {},
+        "outer_fold_mean_mae_hours": 1954.107114375122
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 1
+        },
+        "outer_fold_mean_mae_hours": 2027.8386873499558
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 100,
+          "max_depth": 2
+        },
+        "outer_fold_mean_mae_hours": 2044.6557433418836
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 1
+        },
+        "outer_fold_mean_mae_hours": 2034.5807531652083
+      },
+      {
+        "kind": "gbm",
+        "params": {
+          "n_estimators": 300,
+          "max_depth": 2
+        },
+        "outer_fold_mean_mae_hours": 2089.520156902305
+      }
+    ]
+  },
+  "holdout": {
+    "note": "Previously revealed holdouts; scored after selection was frozen; not a fresh confirmation.",
+    "nasa_supported_modes": {
+      "records": 38,
+      "excluded_organic": 3,
+      "v2_ai_nasa": {
+        "MAE": 146735.41597747663,
+        "RMSE": 510389.8770257888,
+        "R2": -3.662163456554767,
+        "MAPE": 84.0623432810873,
+        "MedAE": 27868.2686801518,
+        "MAE_PM152": 965.3645787991884,
+        "RMSE_PM152": 3357.828138327558,
+        "MedAE_PM152": 183.34387289573553,
+        "MdMRE": 33.05281841138492,
+        "PRED25": 34.21052631578947
+      },
+      "intermediate_cocomo": {
+        "MAE": 146812.23657810676,
+        "RMSE": 510179.21514834533,
+        "R2": -3.658315663080689,
+        "MAPE": 83.59742727400834,
+        "MedAE": 27324.18920500045,
+        "MAE_PM152": 965.8699774875445,
+        "RMSE_PM152": 3356.4422049233244,
+        "MedAE_PM152": 179.76440266447665,
+        "MdMRE": 33.6154069840282,
+        "PRED25": 31.57894736842105
+      },
+      "v1_additive": {
+        "MAE": 146735.41597747663,
+        "RMSE": 510389.8770257888,
+        "R2": -3.662163456554767,
+        "MAPE": 84.0623432810873,
+        "MedAE": 27868.2686801518,
+        "MAE_PM152": 965.3645787991884,
+        "RMSE_PM152": 3357.828138327558,
+        "MedAE_PM152": 183.34387289573553,
+        "MdMRE": 33.05281841138492,
+        "PRED25": 34.21052631578947
+      }
+    },
+    "china": {
+      "records": 70,
+      "v2_ai_china": {
+        "MAE": 2343.4201429952664,
+        "RMSE": 5136.607078592302,
+        "R2": 0.6126542179032931,
+        "MAPE": 94.8877164414757,
+        "MedAE": 924.6906519723809,
+        "MAE_PM152": 15.417237782863594,
+        "RMSE_PM152": 33.79346762231778,
+        "MedAE_PM152": 6.083491131397243,
+        "MdMRE": 60.2718473601408,
+        "PRED25": 17.142857142857142
+      }
+    }
+  }
+}

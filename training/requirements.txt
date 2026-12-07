@@ -1,0 +1,6 @@
+# Runtime (models/course_estimation.py) needs numpy only.
+# Training and evaluation (training/course_study.py) also need pandas and scikit-learn.
+# Versions used to produce and verify the delivered weights, on Python 3.12.16:
+numpy==2.5.5
+pandas==3.0.1
+scikit-learn==1.9.1

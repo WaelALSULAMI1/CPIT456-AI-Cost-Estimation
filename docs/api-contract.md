@@ -1,38 +1,178 @@
 # API Contract
 
-Status: proposed initial contract. Final ML features depend on dataset inspection; coordinate changes before implementation.
+This contract has two parts:
+
+1. **Python estimation interface: implemented** in `models/course_estimation.py` (version 2).
+2. **REST API: proposed** for the FastAPI backend. It is not implemented yet.
+
+The REST API passes requests to the Python interface, so both parts use the same names, units and rules.
+Coordinate any contract changes with all members.
+
+## 1. Python estimation interface (implemented)
+
+```python
+import sys
+sys.path.insert(0, 'models')          # run from the repository root
+import course_estimation as ce
+
+result = ce.estimate(method, size=None, engine=None, **inputs)
+```
+
+`course_estimation.json` must stay in the same folder as `course_estimation.py`.
+
+### Methods and inputs
+
+"a | b" means exactly one of a or b is required.
+
+| Method | `size` (unit) | Required inputs | Optional inputs | Engines (default first) |
+| --- | --- | --- | --- | --- |
+| `sloc` | LOC | `productivity` (LOC per person-month) | `developers` \| `schedule` | formula |
+| `fp` | adjusted FP, or omit and give `counts` and `factors` | `productivity` (FP per person-month) \| `hours_per_fp` | `language` (+ `language_table`) \| `loc_per_fp`; `developers` \| `schedule` | formula, ai |
+| `object`, `cocomo2_app` | gross object points, or omit and give `object_counts` | `productivity` (object points per person-month, or rating `vl`, `l`, `n`, `h`, `vh` = 4, 7, 13, 25, 50) | `reuse` (0-100 %); `developers` \| `schedule` | formula, ai |
+| `basic` | KLOC | `mode` | `function_points` | formula, ai |
+| `intermediate` | KLOC | `mode`; `drivers` (15) \| `eaf` | `function_points` | formula, ai |
+| `detailed` | KLOC | `mode`; `phase_shares` (percentages totalling 100); `phase_eafs` \| `phase_drivers` (one per phase) | `function_points` | formula |
+| `cocomo2_early` | new KLOC (0 or omitted if `adapted` is given) | `scale_ratings` (5) \| `scale_sum`; `drivers` (7) | `adapted`, `revl` (0-100 %), `function_points` | formula, ai |
+| `cocomo2_post` | new KLOC (0 or omitted if `adapted` is given) | `scale_ratings` (5) \| `scale_sum`; `drivers` (17) | `adapted`, `revl`, `function_points` | formula, ai |
+| `ai_nasa` | KLOC | `mode` (`semidetached` or `embedded`); `drivers` (15) \| `eaf` | `function_points` | ai |
+| `ai_china` | adjusted FP | - | `developers` \| `schedule` | ai |
+
+All methods also accept:
+- `rate`: cost per person-month, 0 or more, in the user's currency. The model does not convert currencies.
+- `hours_per_pm`: hours per person-month, default 152 (the COCOMO definition).
+
+`function_points` on KLOC-based methods is used only to calculate `cost_per_fp`. `developers` is a number of people and `schedule` is a number of months; they determine the duration for methods without a schedule equation.
+
+### Input values
+- `mode`: `organic`, `semidetached` (also `semi-detached`) or `embedded`.
+- Ratings: `xl`, `vl`, `l`, `n`, `h`, `vh`, `xh`, or the words `extra low`, `very low`, `low`, `nominal` (or `average`), `high`, `very high`, `extra high`. Each driver accepts only the levels defined in its COCOMO table.
+- COCOMO I `drivers` (15): `rely data cplx time stor virt turn acap aexp pcap vexp lexp modp tool sced`. The course aliases (`RSR`, `DBS`, `SPC`, `ETC`, `MSC`, `VMV`, `CTT`, `AC`, `AE`, `PC`, `VME`, `PLE`, `MPP`, `RDS`) are also accepted.
+- COCOMO II `scale_ratings` (5): `prec flex resl team pmat`. `scale_sum` is the sum of the five values (0 to 31.62).
+- Early Design `drivers` (7): `pers rcpx pdif prex fcil ruse sced`.
+- Post-Architecture `drivers` (17): `rely data cplx ruse docu time stor pvol acap pcap pcon apex plex ltex tool site sced`.
+- `counts`: 5 x 3 list. The rows are EI, EO, EQ, ILF and EIF; the columns are simple, average and complex. `factors`: the 14 GSC ratings, each 0-5.
+- `language_table`: `fp_sheet` (default) or `library_tool`. `ce.language_table(name)` lists the languages in each table.
+- `object_counts`: 7 numbers: simple, medium and difficult screens; simple, medium and difficult reports; 3GL components.
+- `adapted`: `{"adapted_kloc": required, "dm", "cm", "at": 0-100 %, "im": %, "aa": 0-8, "su": 0-50, "unfm": 0-1}`. Automatic translation uses 2,400 SLOC per person-month.
+
+### Engines
+- `formula` evaluates the published equations. It is the default for the course methods.
+- `ai` must be requested explicitly for the course methods, and uses the trained surrogate models. It needs ratings, so `scale_sum` and `eaf` are not accepted with it, except that `ai_nasa` accepts `eaf`.
+- `ai_nasa` and `ai_china` use their learned historical models; `ai` is their only engine.
+- `sloc` and `detailed` support only `formula`. Any other engine value is rejected.
+
+### Result fields
+Every call returns a dictionary with these 20 fields. A field is `None` (JSON `null`) when the inputs do not determine it; `null` means "not available", not zero.
+
+| Field | Meaning (unit) |
+| --- | --- |
+| `method`, `engine` | method and engine used |
+| `provenance` | `formula`, `learned_surrogate` or `learned_historical` |
+| `basis`, `duration_basis` | description of the effort and duration calculation |
+| `loc`, `kloc` | size in lines of code and thousands of lines |
+| `function_points` | adjusted function points |
+| `object_points`, `new_object_points` | object points before and after reuse |
+| `effort_pm`, `effort_hours` | effort in person-months and person-hours |
+| `hours_per_pm` | hours per person-month used for the conversion |
+| `duration_months` | schedule in calendar months |
+| `average_team` | average number of people (effort / duration) |
+| `labor_cost` | effort x rate (currency) |
+| `cost_per_loc`, `cost_per_fp` | labor cost per line of code and per function point |
+| `details` | intermediate values (EAF, exponents, driver levels, reuse, phases) |
+| `warnings` | list of messages to show to the user |
+
+Notes:
+- Without `rate` there is no cost.
+- `sloc`, `fp`, `object`, `cocomo2_app` and `ai_china` have no duration unless `developers` or `schedule` is given.
+- For COCOMO II, `average_team` uses development effort only. If the project contains only automatically translated code, the effort is returned, while `duration_months` and `average_team` are `null` because COCOMO II defines no schedule for translation.
+
+### Errors and warnings
+- Invalid requests raise `ValueError` with a readable message. This includes:
+  - unknown methods, engines or input names, and inputs that a method does not use;
+  - missing required inputs, and contradictory inputs (for example both `eaf` and `drivers`);
+  - unknown ratings, numbers outside their range, non-numeric values and wrongly shaped lists;
+  - `ai_nasa` with the `organic` mode, because the NASA93 training data has no organic projects;
+  - results that exceed the numeric range.
+- Passing `None` for an optional input is the same as omitting it.
+- `warnings` are returned with a valid result, for example when a size is outside the training range of a learned model. They should be shown to the user.
+
+## 2. REST API (proposed, not implemented)
 
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | /health | Service availability |
-| GET | /metadata | Supported inputs, units, model variants and ML readiness |
-| POST | /estimate/ai | ML estimate |
-| POST | /estimate/cocomo | COCOMO estimate |
-| POST | /estimate/compare | Compare COCOMO I, COCOMO II and ML |
+| GET | /metadata | Supported methods, engines, inputs, rating levels and units |
+| POST | /estimate | One estimate: calls `estimate()` once |
+| POST | /estimate/compare | Several estimates for the same project: calls `estimate()` for each item |
 
-## Common request fields
-- size_kloc: positive number, thousands of source lines.
-- monthly_cost_per_person: nonnegative number, in the selected currency.
-- currency: currency code, e.g. SAR.
-- cocomo_i: object containing mode and applicable cost drivers.
-- cocomo_ii: object containing applicable scale factors and effort multipliers.
-- ml_features: object containing model-specific inputs, to be finalized by the ML owner.
+These endpoints replace the earlier separate `/estimate/ai` and `/estimate/cocomo` proposal, because one interface now serves every method and engine. The backend owner may keep separate paths if preferred, provided that each path calls `estimate()`.
 
-The metadata endpoint should describe required fields and allowed values. Each endpoint requires only its applicable fields. If function points are used, convert them with a documented factor and show the resulting size.
+### POST /estimate
 
-## Common estimate response
+Request:
 ```json
 {
-  "method": "cocomo_i",
-  "effort_person_months": null,
-  "duration_months": null,
-  "average_team_size": null,
-  "estimated_cost": null,
-  "currency": "SAR",
-  "assumptions": []
+  "method": "basic",
+  "size": 5.7222,
+  "engine": "formula",
+  "inputs": {"mode": "organic", "rate": 800, "function_points": 190.74}
 }
 ```
 
-Null means unavailable, not zero. The example is a schema illustration, not a calculated result. The comparison response contains an estimates array using this structure. Cost equals effort times monthly cost per person; average team size equals effort divided by duration when duration is available. ML duration must not be presented as directly predicted unless the model actually predicts it.
+Response (200), the `estimate()` result returned unchanged:
+```json
+{
+  "method": "basic",
+  "engine": "formula",
+  "provenance": "formula",
+  "basis": "COCOMO I basic: 2.4 x KLOC^1.05",
+  "loc": 5722.2,
+  "kloc": 5.7222,
+  "function_points": 190.74,
+  "object_points": null,
+  "new_object_points": null,
+  "effort_pm": 14.984850911344257,
+  "effort_hours": 2277.697338524327,
+  "hours_per_pm": 152.0,
+  "duration_months": 6.99339293884487,
+  "duration_basis": "2.5 x PM^0.38",
+  "average_team": 2.142715423312017,
+  "labor_cost": 11987.880729075405,
+  "cost_per_loc": 2.0949775836348614,
+  "cost_per_fp": 62.84932750904584,
+  "details": {"mode": "organic", "eaf": 1.0, "driver_levels": {}},
+  "warnings": []
+}
+```
 
-Use FastAPI validation errors for invalid inputs and a clear unavailable response when the model is not ready. Do not silently substitute fake predictions. Coordinate any contract changes with all three members.
+Learned historical estimate, request `{"method": "ai_china", "size": 190.74, "inputs": {"rate": 800, "developers": 2}}`, main response fields:
+```json
+{
+  "method": "ai_china",
+  "engine": "ai",
+  "provenance": "learned_historical",
+  "effort_pm": 9.574754279819572,
+  "effort_hours": 1455.3626505325751,
+  "duration_months": 4.787377139909786,
+  "duration_basis": "effort / developers",
+  "average_team": 2.0,
+  "labor_cost": 7659.8034238556575,
+  "cost_per_fp": 40.15834866234485,
+  "warnings": []
+}
+```
+
+Error response (422) when `estimate()` raises `ValueError`:
+```json
+{"detail": "ai_nasa supports ['embedded', 'semidetached'] only; NASA93 training data has no organic projects"}
+```
+
+### POST /estimate/compare
+
+The request has an `estimates` array of `/estimate` request bodies. The response has an `estimates` array with one result or one `{"detail": ...}` error per item, in the same order.
+
+### Backend rules
+- Call `estimate()` for every calculation. Do not repeat formulas in the backend or frontend.
+- Return result fields with their names and units. If the user selects a currency, the backend can return it as an additional `currency` field.
+- Do not replace `null` values with zero or with invented values, and do not hide `warnings`.
+- An AI estimate of duration exists only where the result provides one. For example, `ai_china` gives a duration only when `developers` or `schedule` is supplied.
