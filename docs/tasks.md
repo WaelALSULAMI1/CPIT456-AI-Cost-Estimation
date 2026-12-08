@@ -17,7 +17,7 @@ The COCOMO I/II, FP/LOC, effort, time, cost and team calculations were implement
 | Train and evaluate the AI models, export weights, document the inference interface | #2 | Done |
 | COCOMO I/II estimation engine (Basic, Intermediate, Detailed, Application Composition, Early Design, Post-Architecture; FP/LOC; effort, time, team, cost) | #3 | Done in `models/course_estimation.py`; backend review pending |
 | FastAPI service that calls the estimation module | #4 | Pending |
-| Frontend form, results, comparison table and charts | #5 | Pending |
+| Frontend form, results, comparison table and charts | #5 | In progress (UI implemented; API integration pending) |
 | End-to-end integration and verification of the case study through the application | #6 | Pending (model case-study results are done: docs/library_case_study.json) |
 | Combined project report and demonstration | #7 | Pending (model training report is done: docs/AI_TRAINING_REPORT.txt) |
 
