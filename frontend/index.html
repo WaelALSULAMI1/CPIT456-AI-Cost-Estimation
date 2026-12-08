@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111c31">
+  <title>Estima — AI Cost Estimation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#" data-page="overview" aria-label="Estima home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span class="brand-copy">estima<small>AI COST ESTIMATION</small></span>
+    </a>
+    <div class="workspace-chip"><span class="pulse-dot"></span> CPIT 456 <span class="chip-muted">· PROJECT</span></div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="main-nav">
+      <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span><span data-i18n="navOverview">Overview</span></button>
+      <button class="nav-link" data-page="estimate"><span class="nav-icon">＋</span><span data-i18n="navEstimate">New estimation</span><span class="nav-count">01</span></button>
+      <button class="nav-link" data-page="compare"><span class="nav-icon">▥</span><span data-i18n="navCompare">Compare models</span></button>
+      <button class="nav-link" data-page="case"><span class="nav-icon">▤</span><span data-i18n="navCase">Library case study</span></button>
+      <button class="nav-link" data-page="history"><span class="nav-icon">◷</span><span data-i18n="navHistory">Estimation history</span></button>
+    </nav>
+    <div class="nav-caption nav-caption-spaced">REFERENCE</div>
+    <nav class="main-nav">
+      <button class="nav-link" data-page="guide"><span class="nav-icon">⌘</span><span data-i18n="navGuide">Method guide</span></button>
+      <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span><span data-i18n="navSettings">API settings</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span class="note-symbol">✦</span>
+        <div><strong>One source of truth</strong><p>All calculations stay in the Python estimation engine.</p></div>
+      </div>
+      <div class="profile-row">
+        <div class="profile-avatar">CP</div>
+        <div class="profile-copy"><strong>CPIT 456 Project</strong><small>Software estimation</small></div>
+        <span class="profile-menu">···</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Open navigation">☰</button>
+      <div class="topbar-heading">
+        <div class="breadcrumb">WORKSPACE <span>/</span> <b id="pageEyebrow">OVERVIEW</b></div>
+        <h1 id="pageTitle">Overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="api-status checking" id="apiStatus"><i></i><span>Checking API…</span></div>
+        <button class="icon-button language-button" id="languageToggle" title="Switch language">AR</button>
+        <button class="icon-button" id="topSettings" title="API settings">⚙</button>
+        <div class="top-avatar" title="CPIT 456">CP</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- OVERVIEW -->
+      <section class="page active" id="page-overview">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow light-eyebrow"><span></span> SOFTWARE EFFORT INTELLIGENCE</div>
+            <h2>Estimate with clarity.<br><em>Plan with confidence.</em></h2>
+            <p>Explore COCOMO I, COCOMO II and trained AI estimates in one place. Keep every calculation grounded in the project’s estimation engine.</p>
+            <div class="hero-actions">
+              <button class="btn btn-white" data-page="estimate">Start an estimation <span>↗</span></button>
+              <button class="btn btn-hero-ghost" data-page="compare">Compare models</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+            <div class="hero-core"><span class="core-spark">✦</span><b>AI</b><small>ESTIMATE</small></div>
+            <div class="float-card float-top"><span class="float-icon">↗</span><div><small>EFFORT MODEL</small><b>COCOMO II</b></div></div>
+            <div class="float-card float-bottom"><span class="float-check">✓</span><div><small>MODEL ENGINE</small><b>Ready to connect</b></div></div>
+            <div class="hero-dot dot-a"></div><div class="hero-dot dot-b"></div><div class="hero-dot dot-c"></div>
+          </div>
+          <div class="hero-grid"></div>
+        </div>
+
+        <div class="section-heading">
+          <div><div class="eyebrow">REFERENCE PROJECT</div><h2>University Library Management System</h2></div>
+          <span class="assumption-tag"><i></i> Hypothetical planning assumptions</span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>ADJUSTED FUNCTION POINTS</span><span class="stat-icon icon-blue">⌗</span></div>
+            <div class="stat-value">190.74 <small>FP</small></div>
+            <div class="stat-foot"><span class="stat-line"></span><span>UFC 187 × VAF 1.02</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>ESTIMATED SIZE</span><span class="stat-icon icon-violet">▦</span></div>
+            <div class="stat-value">5.72 <small>KLOC</small></div>
+            <div class="stat-foot"><span class="stat-line violet-line"></span><span>5,722 estimated LOC</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>COCOMO I INTERMEDIATE</span><span class="stat-icon icon-teal">◷</span></div>
+            <div class="stat-value">19.98 <small>PM</small></div>
+            <div class="stat-foot"><span class="stat-line teal-line"></span><span>7.80 months · 2.56 people</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>COCOMO II POST-ARCH.</span><span class="stat-icon icon-amber">$</span></div>
+            <div class="stat-value">20.02 <small>PM</small></div>
+            <div class="stat-foot"><span class="stat-line amber-line"></span><span>$16,015.09 estimated labor</span></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">EFFORT OVERVIEW</div><h3>Selected method estimates</h3><p>Person-months · library case study</p></div>
+              <button class="text-button" data-page="case">View all results ↗</button>
+            </div>
+            <div id="overviewChart" class="chart-wrap"></div>
+            <div class="chart-legend"><span><i class="legend-blue"></i> Formula</span><span><i class="legend-teal"></i> Learned AI</span></div>
+          </article>
+          <article class="panel insight-panel">
+            <div class="panel-heading"><div><div class="eyebrow">PROJECT NOTES</div><h3>What to know</h3></div><span class="soft-icon">✦</span></div>
+            <div class="insight-item"><span class="insight-number">01</span><div><b>Same project, different methods</b><p>Compare estimates using a shared set of documented planning assumptions.</p></div></div>
+            <div class="insight-item"><span class="insight-number">02</span><div><b>AI is not one single model</b><p>Surrogate models reproduce course equations; NASA93 and China models learn from historical project data.</p></div></div>
+            <div class="insight-item"><span class="insight-number">03</span><div><b>Unavailable means unavailable</b><p>Missing duration or cost is shown as “—”, never replaced with zero.</p></div></div>
+            <div class="insight-footer"><span class="pulse-dot"></span> Calculation source: <b>models/course_estimation.py</b></div>
+          </article>
+        </div>
+
+        <div class="disclaimer-strip"><span>ⓘ</span><p><b>Case study disclaimer:</b> The University Library figures are hypothetical planning assumptions from the team report and course tool. They are not observed project outcomes or measured actuals.</p></div>
+      </section>
+
+      <!-- NEW ESTIMATION -->
+      <section class="page" id="page-estimate">
+        <div class="page-intro">
+          <div><div class="eyebrow">CALCULATION WORKSPACE</div><h2>New estimation</h2><p>Enter the project inputs and let the Python estimation engine calculate effort, schedule and cost.</p></div>
+          <span class="step-pill"><span>01</span> INPUTS <b>—</b> <span>02</span> RESULTS</span>
+        </div>
+        <div class="estimate-layout">
+          <form class="panel estimate-form" id="estimateForm">
+            <div class="form-panel-heading"><div><span class="panel-icon">＋</span><div><h3>Estimation setup</h3><p>Choose a method and provide its required inputs.</p></div></div><span class="required-note"><i></i> Required fields</span></div>
+            <div class="form-section">
+              <div class="section-label"><span>01</span> METHOD & ENGINE</div>
+              <div class="field-grid">
+                <label class="field"><span>Estimation method <b>*</b></span><select id="methodSelect" name="method">
+                  <option value="basic">COCOMO I — Basic</option>
+                  <option value="intermediate">COCOMO I — Intermediate</option>
+                  <option value="detailed">COCOMO I — Detailed</option>
+                  <option value="cocomo2_app">COCOMO II — Application Composition</option>
+                  <option value="cocomo2_early">COCOMO II — Early Design</option>
+                  <option value="cocomo2_post">COCOMO II — Post-Architecture</option>
+                  <option value="fp">Function Points</option>
+                  <option value="object">Object Points</option>
+                  <option value="sloc">SLOC Productivity</option>
+                  <option value="ai_nasa">AI Historical — NASA93</option>
+                  <option value="ai_china">AI Historical — China</option>
+                </select></label>
+                <label class="field"><span>Calculation engine <b>*</b></span><select id="engineSelect" name="engine"><option value="formula">Formula</option><option value="ai">Learned AI</option></select><small id="engineHint">Published equations and course coefficients.</small></label>
+              </div>
+            </div>
+            <div class="form-section" id="methodFields"></div>
+            <div class="form-section">
+              <div class="section-label"><span>03</span> COST & UNITS</div>
+              <div class="field-grid">
+                <label class="field"><span>Cost per person-month</span><div class="input-with-prefix"><span>$</span><input id="rateInput" type="number" min="0" step="any" value="800" placeholder="e.g. 800"></div><small>Currency is supplied by you; no conversion is performed.</small></label>
+                <label class="field"><span>Hours per person-month</span><input id="hoursPerPm" type="number" min="0.0001" step="any" value="152"><small>Default from the model: 152 hours.</small></label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="estimateSubmit">Calculate estimate <span>→</span></button>
+              <button class="btn btn-soft" type="reset" id="resetEstimate">Reset inputs</button>
+              <span class="form-footnote">Calculations are performed by the connected API.</span>
+            </div>
+          </form>
+          <aside class="panel estimate-side">
+            <div class="side-card-top"><span class="side-icon">✦</span><span class="status-label">MODEL WORKFLOW</span></div>
+            <h3>From inputs<br>to insight.</h3>
+            <p>The interface sends a structured request to FastAPI. The backend calls the existing <code>estimate()</code> function; no estimation equations are duplicated in the browser.</p>
+            <div class="workflow-list">
+              <div class="workflow-step done"><span>1</span><div><b>Validate inputs</b><small>Method-specific values and ratings</small></div><i>✓</i></div>
+              <div class="workflow-step"><span>2</span><div><b>Run estimation engine</b><small>COCOMO / trained model</small></div><i>↗</i></div>
+              <div class="workflow-step"><span>3</span><div><b>Review results</b><small>Effort, duration, team and cost</small></div><i>○</i></div>
+            </div>
+            <div class="side-tip"><b>Tip</b><p>For a quick walkthrough, open the Library case study to see the project’s documented inputs and reference results.</p><button class="text-button" data-page="case">Open case study ↗</button></div>
+          </aside>
+        </div>
+        <div id="estimateOutput" class="result-area" aria-live="polite"></div>
+      </section>
+
+      <!-- COMPARE -->
+      <section class="page" id="page-compare">
+        <div class="page-intro">
+          <div><div class="eyebrow">MODEL BENCHMARKING</div><h2>Compare estimation models</h2><p>Run multiple methods against the same project size and assumptions.</p></div>
+          <span class="live-api-pill"><i></i> API-powered comparison</span>
+        </div>
+        <div class="compare-layout">
+          <form class="panel compare-form" id="compareForm">
+            <div class="panel-heading"><div><div class="eyebrow">SHARED PROJECT INPUTS</div><h3>Comparison scenario</h3><p>These values are reused across the selected methods.</p></div></div>
+            <div class="field-grid">
+              <label class="field"><span>Project size (KLOC) <b>*</b></span><input id="compareKloc" type="number" min="0.000001" step="any" value="5.7222" required></label>
+              <label class="field"><span>Adjusted function points</span><input id="compareFp" type="number" min="0.000001" step="any" value="190.74"></label>
+              <label class="field"><span>COCOMO development mode</span><select id="compareMode"><option value="organic">Organic</option><option value="semidetached">Semi-detached</option><option value="embedded">Embedded</option></select></label>
+              <label class="field"><span>Cost per person-month</span><div class="input-with-prefix"><span>$</span><input id="compareRate" type="number" min="0" step="any" value="800"></div></label>
+            </div>
+            <div class="section-label compare-method-label"><span>01</span> SELECT METHODS TO RUN</div>
+            <div class="compare-options">
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="basic:formula" checked><span class="option-check"></span><span><b>COCOMO I Basic</b><small>Formula</small></span><em>FORMULA</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="basic:ai" checked><span class="option-check"></span><span><b>COCOMO I Basic</b><small>Learned AI surrogate</small></span><em class="tag-ai">AI</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="intermediate:formula" checked><span class="option-check"></span><span><b>COCOMO I Intermediate</b><small>Formula · 15 nominal drivers</small></span><em>FORMULA</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="intermediate:ai" checked><span class="option-check"></span><span><b>COCOMO I Intermediate</b><small>Learned AI surrogate</small></span><em class="tag-ai">AI</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="cocomo2_early:formula" checked><span class="option-check"></span><span><b>COCOMO II Early Design</b><small>Formula · nominal ratings</small></span><em>FORMULA</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="cocomo2_early:ai" checked><span class="option-check"></span><span><b>COCOMO II Early Design</b><small>Learned AI surrogate</small></span><em class="tag-ai">AI</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="cocomo2_post:formula" checked><span class="option-check"></span><span><b>COCOMO II Post-Architecture</b><small>Formula · nominal ratings</small></span><em>FORMULA</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="cocomo2_post:ai" checked><span class="option-check"></span><span><b>COCOMO II Post-Architecture</b><small>Learned AI surrogate</small></span><em class="tag-ai">AI</em></label>
+              <label class="compare-option"><input type="checkbox" class="compare-choice" value="ai_china:ai"><span class="option-check"></span><span><b>China historical model</b><small>Requires adjusted FP</small></span><em class="tag-ai">AI</em></label>
+              <label class="compare-option" id="nasaCompareOption"><input type="checkbox" class="compare-choice" value="ai_nasa:ai"><span class="option-check"></span><span><b>NASA93 historical model</b><small>Only supports semi-detached / embedded</small></span><em class="tag-ai">AI</em></label>
+            </div>
+            <div class="compare-foot"><span id="compareSelectionCount">8 methods selected</span><button class="btn btn-primary" type="submit" id="compareSubmit">Run comparison <span>→</span></button></div>
+          </form>
+          <aside class="panel compare-info">
+            <div class="eyebrow">COMPARISON NOTES</div><h3>Fair inputs.<br>Clear differences.</h3>
+            <div class="compare-note"><span>01</span><p>Every selected method receives the same KLOC, mode and cost rate where those inputs apply.</p></div>
+            <div class="compare-note"><span>02</span><p>Intermediate COCOMO and COCOMO II use nominal ratings in this quick comparison.</p></div>
+            <div class="compare-note"><span>03</span><p>AI surrogates learn the course equations. They are not evidence of real-world prediction accuracy.</p></div>
+            <div class="compare-note"><span>04</span><p>Historical AI models have different training data and supported inputs.</p></div>
+          </aside>
+        </div>
+        <div id="compareOutput" class="result-area" aria-live="polite"></div>
+      </section>
+
+      <!-- CASE STUDY -->
+      <section class="page" id="page-case">
+        <div class="page-intro">
+          <div><div class="eyebrow">DOCUMENTED REFERENCE</div><h2>Library case study</h2><p>University Library Management System · reference values from the repository.</p></div>
+          <button class="btn btn-soft" id="exportCaseCsv">↓ Export CSV</button>
+        </div>
+        <div class="disclaimer-strip prominent"><span>ⓘ</span><p><b>Hypothetical planning assumptions — no observed outcomes.</b> These figures are reproduced from <code>docs/library_case_study.json</code> and the training report. They are reference estimates, not actual project measurements.</p></div>
+        <div class="case-summary-grid">
+          <div class="case-summary"><small>FUNCTION POINTS</small><b>190.74</b><span>Adjusted FP · UFC 187 · VAF 1.02</span></div>
+          <div class="case-summary"><small>ESTIMATED CODE SIZE</small><b>5,722 LOC</b><span>30 LOC per FP · object-oriented languages</span></div>
+          <div class="case-summary"><small>COMMON ASSUMPTIONS</small><b>Organic</b><span>USD 800 / PM · 152 hours / PM</span></div>
+        </div>
+        <article class="panel case-chart-panel">
+          <div class="panel-heading"><div><div class="eyebrow">EFFORT COMPARISON</div><h3>All documented estimates</h3><p>Person-months · static case study reference</p></div><div class="segmented-static"><span class="selected">All engines</span></div></div>
+          <div id="caseChart" class="chart-wrap tall-chart"></div>
+        </article>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><div class="eyebrow">15 REFERENCE ESTIMATES</div><h3>Detailed results table</h3><p>Values rounded to two decimals for display.</p></div><div class="table-filters"><select id="caseEngineFilter"><option value="all">All engines</option><option value="formula">Formula</option><option value="ai">Learned AI</option></select></div></div>
+          <div class="table-scroll"><table class="data-table" id="caseTable"><thead><tr><th>METHOD</th><th>ENGINE</th><th>EFFORT</th><th>HOURS</th><th>DURATION</th><th>AVG. TEAM</th><th>LABOR COST (USD)</th></tr></thead><tbody></tbody></table></div>
+          <div class="table-note">“—” indicates the method inputs do not determine that value. AI NASA historical is not applicable because this case study uses organic mode, which is absent from the NASA93 training data.</div>
+        </article>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="page" id="page-history">
+        <div class="page-intro">
+          <div><div class="eyebrow">LOCAL WORKSPACE</div><h2>Estimation history</h2><p>Recent requests saved in this browser only. No database is used.</p></div>
+          <button class="btn btn-soft" id="clearHistory">Clear history</button>
+        </div>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><div class="eyebrow">SAVED IN THIS BROWSER</div><h3>Recent estimations</h3></div><span class="history-count" id="historyCount">0 records</span></div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>DATE</th><th>METHOD</th><th>ENGINE</th><th>EFFORT</th><th>DURATION</th><th>LABOR COST</th></tr></thead><tbody id="historyTableBody"></tbody></table></div>
+          <div class="empty-state" id="historyEmpty"><span>◷</span><h3>No estimations yet</h3><p>Run an estimate and its result will appear here.</p><button class="btn btn-primary" data-page="estimate">Create first estimate</button></div>
+        </article>
+      </section>
+
+      <!-- GUIDE -->
+      <section class="page" id="page-guide">
+        <div class="page-intro"><div><div class="eyebrow">REFERENCE LIBRARY</div><h2>Method guide</h2><p>Supported estimation methods and their required inputs, as defined by the model contract.</p></div></div>
+        <div class="guide-grid">
+          <article class="guide-card"><div class="guide-tag">SIZE-BASED</div><h3>SLOC productivity</h3><p>Effort from lines of code divided by productivity (LOC per person-month).</p><div class="guide-meta"><span>Input: LOC</span><span>Formula only</span></div></article>
+          <article class="guide-card"><div class="guide-tag">FUNCTION POINTS</div><h3>Function points</h3><p>Adjusted FP directly, or calculated from five function categories and 14 general system characteristic ratings.</p><div class="guide-meta"><span>Input: FP / counts</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">APPLICATION COMPOSITION</div><h3>Object points</h3><p>Weighted screens, reports and 3GL components, adjusted for reuse and developer productivity.</p><div class="guide-meta"><span>Input: object points</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">COCOMO I</div><h3>Basic</h3><p>Effort from KLOC and development mode using the Basic COCOMO equation.</p><div class="guide-meta"><span>Input: KLOC + mode</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">COCOMO I</div><h3>Intermediate</h3><p>Basic effort adjusted by the product of 15 cost-driver multipliers.</p><div class="guide-meta"><span>Input: KLOC + 15 drivers</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">COCOMO I</div><h3>Detailed</h3><p>Intermediate effort split across project phases, with a separate EAF for each phase.</p><div class="guide-meta"><span>Input: KLOC + phases</span><span>Formula only</span></div></article>
+          <article class="guide-card"><div class="guide-tag">COCOMO II</div><h3>Early Design</h3><p>COCOMO II estimation with five scale factors, seven effort multipliers and optional reuse.</p><div class="guide-meta"><span>Input: KLOC + ratings</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">COCOMO II</div><h3>Post-Architecture</h3><p>Detailed COCOMO II estimation with five scale factors, 17 effort multipliers and optional reuse.</p><div class="guide-meta"><span>Input: KLOC + ratings</span><span>Formula + AI</span></div></article>
+          <article class="guide-card"><div class="guide-tag">HISTORICAL AI</div><h3>NASA93</h3><p>Historical model trained on NASA93 projects. Supports semi-detached and embedded modes only.</p><div class="guide-meta"><span>Input: KLOC + mode</span><span>AI only</span></div></article>
+          <article class="guide-card"><div class="guide-tag">HISTORICAL AI</div><h3>China dataset</h3><p>Historical model trained on China function-point projects; effort is learned from adjusted FP.</p><div class="guide-meta"><span>Input: adjusted FP</span><span>AI only</span></div></article>
+        </div>
+        <div class="disclaimer-strip"><span>ⓘ</span><p>All estimation formulas and trained model inference remain in <code>models/course_estimation.py</code>. The frontend only collects inputs and displays API results.</p></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><div class="eyebrow">CONNECTION</div><h2>API settings</h2><p>Configure the FastAPI service used for live calculations.</p></div></div>
+        <div class="settings-layout">
+          <article class="panel settings-panel">
+            <div class="panel-heading"><div><div class="eyebrow">BACKEND CONNECTION</div><h3>API base URL</h3><p>Default local development address.</p></div><span class="settings-symbol">⌘</span></div>
+            <label class="field"><span>Base URL</span><input id="apiBaseInput" type="url" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000"><small>Do not include the endpoint path, for example /estimate.</small></label>
+            <div class="settings-actions"><button class="btn btn-primary" id="saveApi">Save & test connection</button><button class="btn btn-soft" id="testApi">Test connection</button></div>
+            <div class="connection-result" id="connectionResult"><span class="connection-dot"></span><div><b>Not checked yet</b><small>Connection status will appear here.</small></div></div>
+          </article>
+          <article class="panel settings-panel">
+            <div class="eyebrow">EXPECTED API CONTRACT</div><h3>Backend endpoints</h3>
+            <div class="endpoint-row"><span class="method-get">GET</span><code>/health</code><small>Service status</small></div>
+            <div class="endpoint-row"><span class="method-get">GET</span><code>/metadata</code><small>Supported methods and units</small></div>
+            <div class="endpoint-row"><span class="method-post">POST</span><code>/estimate</code><small>One estimate</small></div>
+            <div class="endpoint-row"><span class="method-post">POST</span><code>/estimate/compare</code><small>Multiple estimates</small></div>
+            <div class="api-note">These routes are proposed in <code>docs/api-contract.md</code>. The repository currently contains an empty backend folder, so live requests will remain unavailable until the FastAPI service is implemented.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>ESTIMA <b>·</b> CPIT 456</span><span>Built around the repository’s model contract <i>v2</i></span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
