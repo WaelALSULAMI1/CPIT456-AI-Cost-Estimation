@@ -27,7 +27,7 @@ Supported methods:
  ai_china        historical model trained on China projects (function points)
 
 The design, training and evaluation are described in AI_TRAINING_REPORT.txt. The full
-parameter reference and the proposed REST API are in api-contract.md.
+parameter reference and the REST API are in api-contract.md.
 
 
 2. FILES

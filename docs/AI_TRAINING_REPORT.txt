@@ -383,7 +383,7 @@ JSON-compatible dictionary with size, effort, hours, duration, team size, cost,
 warnings and calculation details. Invalid or contradictory inputs raise a ValueError
 with a clear message. The backend should call this function instead of implementing
 the equations again, so that all calculations have one source of truth. Usage examples
-are in docs/AI_MODEL_README.txt, and the full parameter reference and the proposed REST
+are in docs/AI_MODEL_README.txt, and the full parameter reference and the REST
 API are in docs/api-contract.md.
 
 
