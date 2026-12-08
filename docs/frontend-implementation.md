@@ -2,148 +2,89 @@
 
 ## 1. Overview
 
-The Estima frontend is the web interface for the CPIT456 AI Cost Estimation project.
+Estima is the web interface of the CPIT456 AI Cost Estimation project. It lets a user enter project
+information, run any of the 11 estimation methods with the formula or the learned (AI) engine, compare
+methods for the same project, and view the University Library case study.
 
-It provides a workspace for software project estimation, model comparison, reference documentation, and estimation history.
+The frontend uses plain HTML, CSS and JavaScript, without frameworks or libraries. It collects inputs and
+displays results; every calculation is performed by the backend's estimation engine
+(`models/course_estimation.py`). The frontend contains no estimation formulas and no fixed results.
 
-The frontend is developed using HTML, CSS, and JavaScript.
+**Status:** implemented and connected to the FastAPI backend. All pages were tested against the real backend.
 
-**Current status:** Frontend UI implemented locally. Live backend integration is pending.
-
-## 2. Frontend Structure
-
-The frontend directory contains:
+## 2. Files
 
 ```text
 frontend/
-├── index.html
-├── styles.css
-├── app.js
-└── README.md
+├── index.html   page structure
+├── styles.css   visual design and responsive layouts
+├── app.js       forms, API requests, results, charts, case study, history
+└── README.md    how to run the frontend
 ```
 
-- `index.html`: Main application structure and interface.
-- `styles.css`: Application styling, layouts, and visual components.
-- `app.js`: Navigation, interface interactions, form handling, and API communication.
-- `README.md`: Frontend-specific documentation.
+## 3. Pages
 
-## 3. Implemented Interface Pages
+### 3.1 Overview
+Summary cards (function points, size, COCOMO I Intermediate and COCOMO II Post-Architecture results) and an
+effort chart for the Library case study. The values come from `GET /case-study`.
 
-### 3.1 Overview Dashboard
+### 3.2 New estimation
+A form for one estimate:
+- method and engine (only the engines supported by the selected method are offered);
+- method-specific inputs: size, development mode, cost drivers and scale factors with readable rating names
+  (for example "Very Low"), function-point counts and GSC ratings, object-point counts, reuse, phase shares,
+  adapted code and automatic translation;
+- optional number of developers or known schedule;
+- cost per person-month (in the user's currency) and hours per person-month (default 152).
 
-Provides an overview of the estimation system, including:
-- Project estimation summary.
-- Estimated software size.
-- COCOMO I and COCOMO II reference results.
-- Navigation to estimation and comparison features.
+The result shows effort, duration, labor cost, average team size, software size, the calculation basis,
+provenance (formula, learned surrogate or learned historical model) and any model warnings.
 
-### 3.2 New Estimation
+### 3.3 Compare models
+Runs several methods for the same KLOC, function points, mode and rate in one request, with nominal ratings.
+The table and chart show each method's effort, duration, team and cost. A method that cannot be used (for
+example the NASA93 model for organic projects) is listed by name with the reason.
 
-Provides a form for entering project estimation inputs:
-- Estimation method.
-- Calculation engine (Formula or AI).
-- Project size (KLOC).
-- Development mode.
-- Cost per person-month.
-- Hours per person-month.
+### 3.4 Library case study
+All 15 case-study estimates, a chart, the size and assumptions, and the methods that are not applicable.
+The results are calculated by the application through `GET /case-study` and are marked as hypothetical
+planning assumptions, not observed outcomes.
 
-The interface is designed to send structured requests to the backend API.
+### 3.5 Estimation history
+The last 30 estimates, stored in the browser (`localStorage`). No database is used. Damaged history data is
+ignored instead of stopping the page.
 
-### 3.3 Compare Models
+### 3.6 Method guide and API settings
+A short description of each method, and the API address with a connection test. The menu labels can be
+switched to Arabic; the page content remains in English.
 
-Allows users to compare multiple estimation methods using shared project inputs.
+## 4. Use of the API
 
-It supports selecting formula-based and AI-based estimation methods.
+| Request | Used for |
+| --- | --- |
+| `GET /health` | Connection check |
+| `GET /metadata` | Building the forms: engines per method, rating levels, modes, language tables, object-point productivity |
+| `POST /estimate` | New estimation |
+| `POST /estimate/compare` | Compare models |
+| `GET /case-study` | Overview and Library case study |
 
-### 3.4 Library Case Study
+Request and response formats are defined in `docs/api-contract.md`.
 
-Displays the documented University Library Management System case study.
+## 5. Validation and error handling
 
-It includes:
-- Function points.
-- Estimated code size.
-- Effort comparison charts.
-- Detailed estimation results table.
-- CSV export.
+- The browser checks required fields and number ranges before sending a request.
+- Phase shares and phase EAFs must be numbers separated by commas; a non-numeric entry is reported instead of being ignored.
+- The backend reports every error as `{"detail": "message"}`; the message is shown in the result area.
+- Unavailable values (`null`) are shown as "—".
+- When the API cannot be reached, the forms are disabled and the case-study pages show that results are unavailable. No numbers are shown in that case.
 
-The displayed case study values are hypothetical planning assumptions, not observed project outcomes.
-
-### 3.5 Estimation History
-
-Provides a local history view for recent estimation requests.
-
-History is saved in the current browser only. No database is used.
-
-### 3.6 Method Guide
-
-Provides information about supported estimation methods, their required inputs, and calculation engines.
-
-### 3.7 API Settings
-
-Allows users to configure the backend API base URL and test the connection.
-
-Default API URL:
-
-`http://127.0.0.1:8000`
-
-## 4. Backend Integration
-
-The frontend is designed to communicate with the FastAPI backend.
-
-Expected API endpoints:
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Check service availability |
-| GET | `/metadata` | Retrieve supported methods and inputs |
-| POST | `/estimate` | Perform one estimation |
-| POST | `/estimate/compare` | Compare multiple estimations |
-
-The backend must call the existing estimation engine:
-
-`models/course_estimation.py`
-
-The frontend must not duplicate estimation equations.
-
-## 5. Current Integration Status
-
-The frontend interface has been implemented locally.
-
-However, live estimation requests are not yet available because the FastAPI backend still needs to be implemented and connected.
-
-During the current connection test, the API returned HTTP 404.
-
-This integration will be completed in the backend development phase.
-
-## 6. Development and Testing
-
-The frontend can be served locally using Python's HTTP server.
+## 6. Running
 
 From the repository root:
 
 ```bash
-py -m http.server 5501 --directory frontend
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app
 ```
 
-Open:
-
-`http://127.0.0.1:5501`
-
-Use an available port if 5501 is unavailable.
-
-When the FastAPI backend is running on port 8000, keep the frontend development server on a different port.
-
-## 7. Next Development Steps
-
-1. Implement the FastAPI backend.
-2. Connect the frontend to the estimation engine.
-3. Implement and test the estimation endpoints.
-4. Connect the model comparison interface.
-5. Verify results against the documented case study.
-6. Perform end-to-end application testing.
-
----
-
-**Project:** CPIT456 AI Cost Estimation
-
-**Frontend status:** UI implemented locally; backend integration pending.
+Open <http://127.0.0.1:8000>. For separate frontend development, see `frontend/README.md`.

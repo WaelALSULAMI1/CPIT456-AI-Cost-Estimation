@@ -2,13 +2,13 @@
 
 This contract has two parts:
 
-1. **Python estimation interface: implemented** in `models/course_estimation.py` (version 2).
-2. **REST API: proposed** for the FastAPI backend. It is not implemented yet.
+1. **Python estimation interface**, implemented in `models/course_estimation.py` (version 2).
+2. **REST API**, implemented in `backend/main.py` (FastAPI) and used by the frontend.
 
 The REST API passes requests to the Python interface, so both parts use the same names, units and rules.
 Coordinate any contract changes with all members.
 
-## 1. Python estimation interface (implemented)
+## 1. Python estimation interface
 
 ```python
 import sys
@@ -96,16 +96,21 @@ Notes:
 - Passing `None` for an optional input is the same as omitting it.
 - `warnings` are returned with a valid result, for example when a size is outside the training range of a learned model. They should be shown to the user.
 
-## 2. REST API (proposed, not implemented)
+## 2. REST API
+
+Start the application from the repository root with `python -m uvicorn backend.main:app`. The API and the
+frontend are then available at <http://127.0.0.1:8000>; interactive API documentation is at `/docs`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | /health | Service availability |
-| GET | /metadata | Supported methods, engines, inputs, rating levels and units |
+| GET | /health | Service availability: `{"status": "ok"}` |
+| GET | /metadata | Supported methods (size unit, engines, inputs), modes, rating levels per driver, object-point productivity, language tables, default hours per PM, result fields and units |
 | POST | /estimate | One estimate: calls `estimate()` once |
 | POST | /estimate/compare | Several estimates for the same project: calls `estimate()` for each item |
+| GET | /case-study | The University Library case study, calculated by `library_case_study()` from its documented assumptions |
 
-These endpoints replace the earlier separate `/estimate/ai` and `/estimate/cocomo` proposal, because one interface now serves every method and engine. The backend owner may keep separate paths if preferred, provided that each path calls `estimate()`.
+The frontend builds its forms from `/metadata` and its case-study page from `/case-study`, so it does not
+copy rating tables or results from the engine.
 
 ### POST /estimate
 
@@ -162,17 +167,31 @@ Learned historical estimate, request `{"method": "ai_china", "size": 190.74, "in
 }
 ```
 
-Error response (422) when `estimate()` raises `ValueError`:
+`size` must be a number or `null`; values such as `true` or `"5"` are rejected rather than converted.
+The keys `method`, `size` and `engine` belong at the top level, not inside `inputs`.
+
+Every error is HTTP 422 with one readable message in `detail`:
 ```json
 {"detail": "ai_nasa supports ['embedded', 'semidetached'] only; NASA93 training data has no organic projects"}
 ```
+This applies both to invalid inputs reported by `estimate()` and to malformed requests (for example a missing
+`method` gives `{"detail": "method: Field required"}`).
 
 ### POST /estimate/compare
 
 The request has an `estimates` array of `/estimate` request bodies. The response has an `estimates` array with one result or one `{"detail": ...}` error per item, in the same order.
 
-### Backend rules
-- Call `estimate()` for every calculation. Do not repeat formulas in the backend or frontend.
-- Return result fields with their names and units. If the user selects a currency, the backend can return it as an additional `currency` field.
-- Do not replace `null` values with zero or with invented values, and do not hide `warnings`.
+### GET /case-study
+
+Returns `project`, `status`, `assumptions`, `size` (UFC, VAF, FP, LOC, KLOC), `object_points`, `estimates`
+(15 rows: label, method, engine, provenance, effort, hours, duration, team and costs) and `not_applicable`
+(methods that cannot be used for the project, with the reason). The values are identical to
+[library_case_study.json](library_case_study.json).
+
+### Rules shared by the backend and frontend
+- `estimate()` performs every calculation. The backend and frontend do not repeat formulas or contain fixed results.
+- Result fields keep their names and units. `rate` is in the user's currency; no currency conversion is performed.
+- `null` values are shown as unavailable ("—"), never replaced with zero, and `warnings` are shown to the user.
 - An AI estimate of duration exists only where the result provides one. For example, `ai_china` gives a duration only when `developers` or `schedule` is supplied.
+- CORS: the frontend is served by the backend (same origin). For development, a frontend served separately from
+  `localhost` or `127.0.0.1` on any port is also allowed.

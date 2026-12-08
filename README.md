@@ -35,40 +35,62 @@ six formula surrogates trained on 24,000 synthetic cases reproduce the equations
 6,000 independent test cases, and the two historical models were trained and evaluated on real
 projects. The detailed results are in the [training report](docs/AI_TRAINING_REPORT.txt).
 
+## How it works
+
+```text
+Browser (frontend/) --HTTP JSON--> FastAPI (backend/main.py) --estimate()--> models/course_estimation.py
+                                                                              + trained weights (course_estimation.json)
+```
+
+- The **frontend** collects inputs and displays results, tables and charts. It contains no formulas.
+- The **backend** receives requests, calls `estimate()` and returns its results as JSON. It also serves the frontend.
+- The **estimation engine** performs every calculation: the COCOMO equations and the learned (AI) inference.
+
 ## Project status
 
 | Component | Status |
 | --- | --- |
 | Datasets and preparation (`datasets/`) | Completed |
 | AI estimation model, COCOMO I/II calculations and tests (`models/`, `training/`) | Completed |
-| University Library case study results (`docs/library_case_study.json`) | Completed |
-| FastAPI backend (`backend/`) | Planned |
-| Web frontend and comparison dashboard (`frontend/`) | Planned |
-| Full integration, final report and demonstration | Planned |
+| FastAPI backend and tests (`backend/`) | Completed |
+| Web frontend with estimation, comparison, case study and history (`frontend/`) | Completed |
+| Integration and University Library case study through the application | Completed and verified |
+| Final project report and demonstration | In progress |
 
 ## Repository structure
 
 ```text
-models/     estimation module (course_estimation.py) and trained weights (course_estimation.json)
-training/   training and evaluation script, regression tests, requirements.txt
+models/     estimation engine (course_estimation.py) and trained weights (course_estimation.json)
+backend/    FastAPI application (main.py), its tests (test_main.py) and requirements.txt
+frontend/   web interface: index.html, styles.css, app.js
+training/   training and evaluation script, model regression tests, requirements.txt
 datasets/   NASA93 and China datasets with attribution (CC BY 4.0)
 docs/       requirements, architecture, API contract, tasks, model guide, training report and results
-backend/    FastAPI service (planned)
-frontend/   HTML, CSS and JavaScript interface (planned)
-notebooks/  optional exploration notebooks
 ```
 
-## Installation and usage
+## Installation and running
 
-Python 3.10 or later is required. The estimation module needs only NumPy; training also needs
-pandas and scikit-learn.
+Python 3.10 or later is required. From the repository root:
 
 ```bash
-pip install -r training/requirements.txt
-python training/test_course_estimation.py
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app
 ```
 
-Example, run from the repository root:
+Then open <http://127.0.0.1:8000>. The same server provides the web interface and the API
+(interactive API documentation: <http://127.0.0.1:8000/docs>).
+
+Tests:
+
+```bash
+python training/test_course_estimation.py   # estimation engine, 14 test groups (needs numpy)
+python backend/test_main.py                 # HTTP API and frontend serving (needs backend/requirements.txt)
+```
+
+Retraining the models is not needed to run the application. It requires `pip install -r training/requirements.txt`
+and is described in the [training report](docs/AI_TRAINING_REPORT.txt).
+
+The estimation engine can also be used directly from Python, run from the repository root:
 
 ```python
 import sys
@@ -87,8 +109,9 @@ print(round(china['effort_hours']), round(china['labor_cost'], 2))  # 1455 7659.
 
 - [Model user and integration guide](docs/AI_MODEL_README.txt)
 - [AI model training report](docs/AI_TRAINING_REPORT.txt)
+- [Frontend implementation](docs/frontend-implementation.md)
 - [Requirements](docs/requirements.md), [architecture](docs/architecture.md),
-  [API contract](docs/api-contract.md) and [tasks](docs/tasks.md)
+  [API contract](docs/api-contract.md) and [team tasks and progress](docs/tasks.md)
 - [Dataset attribution and licence](datasets/ATTRIBUTION_AND_CHANGES.txt)
 
 AI-generated estimates may contain errors. Verify your inputs and review the results before
